@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kill Switch — Metas</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;min-height:100vh;display:flex;justify-content:center;align-items:center}
+.card{background:#1e293b;border-radius:24px;padding:40px;width:340px;text-align:center;box-shadow:0 25px 50px rgba(0,0,0,.5)}
+h1{color:#f1f5f9;font-size:22px;margin-bottom:8px}
+p{color:#94a3b8;font-size:14px;margin-bottom:30px}
+.status-box{background:#0f172a;border-radius:12px;padding:16px;margin-bottom:24px}
+.status-label{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.status-value{font-size:28px;font-weight:700;margin-top:4px}
+.status-on{color:#22c55e}.status-off{color:#ef4444}
+.btn-group{display:flex;gap:12px}
+.btn{flex:1;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-on{background:#22c55e;color:#052e16}.btn-on:hover{background:#16a34a}
+.btn-off{background:#ef4444;color:#450a0a}.btn-off:hover{background:#dc2626}
+.btn:active{transform:scale(.95)}
+.footer{margin-top:24px;color:#475569;font-size:11px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🔒 Kill Switch</h1>
+<p>APP PERDAS METAS — Controle remoto</p>
+<div class="status-box">
+<div class="status-label">Status Atual</div>
+<div class="status-value" id="status">---</div>
+</div>
+<div class="btn-group">
+<button class="btn btn-on" onclick="enviar('on')">ATIVAR</button>
+<button class="btn btn-off" onclick="enviar('off')">DESATIVAR</button>
+</div>
+<div class="footer" id="info">Consultando...</div>
+</div>
+<script>
+const URL = 'https://cadastr-produtos-clevir-default-rtdb.firebaseio.com/killswitch.json';
+async function buscarStatus(){
+  try {
+    const r = await fetch(URL);
+    const d = await r.json();
+    const el = document.getElementById('status');
+    if (d === 'on') { el.textContent = '🟢 ATIVO'; el.className = 'status-value status-on'; }
+    else { el.textContent = '🔴 DESATIVADO'; el.className = 'status-value status-off'; }
+    document.getElementById('info').textContent = 'Última consulta: ' + new Date().toLocaleTimeString();
+  } catch(e) {
+    document.getElementById('status').textContent = '⚠️ ERRO';
+    document.getElementById('info').textContent = 'Sem conexão com Firebase';
+  }
+}
+async function enviar(valor) {
+  try {
+    await fetch(URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(valor) });
+    buscarStatus();
+  } catch(e) { alert('Erro ao enviar comando'); }
+}
+buscarStatus();
+setInterval(buscarStatus, 5000);
+</script>
+</body>
+</html>
